@@ -3,7 +3,7 @@
 Experimental Gen 3 Recomp mod for changing the controlled player's overworld
 sprite in Pokémon Ruby and Sapphire.
 
-## Version 0.7.0 — exactly three dynamic selectors
+## Version 0.8.0 — dynamic character selectors and optional Surf boat
 
 Open the in-game mod manager (F10), select this mod, then open **OPTIONS**.
 The menu contains exactly three rows. The available choices in SEX and CHARACTER update when the preceding selection changes:
@@ -18,6 +18,19 @@ according to the male/female presentation of their overworld sprite. Some
 named characters exist only in one group.
 
 The default selection remains **Team Aqua > Female > Aqua F**.
+
+A fourth, independent option is available:
+
+4. **Use Mr. Briney's Boat While Surfing** — off by default. When enabled,
+   the player's surfing mount is replaced with Mr. Briney's boat (graphics ID
+   88). The selected walking character is unchanged. When disabled, the
+   game's original surfing sprite is used. The replacement is applied only
+   while the player is actively surfing; it does not affect walking, bikes,
+   fishing or other field states.
+
+The boat has its own nine extracted image frames. Its orientation and
+animation still need in-game verification; this option is experimental and
+may be disabled at any time from the same F10 options menu.
 
 ## Validation and fallback
 
@@ -38,7 +51,7 @@ vehicles, dolls, decorations and scenery are excluded.
 - Ruby and Sapphire only.
 - Replaces only the controlled player's overworld sprite.
 - The engine continues to handle movement, facing and animation timing.
-- Does not change NPCs, bike, surfing, fishing or battle sprites.
+- Does not change NPCs, bike, fishing or battle sprites. Surfing can optionally use Mr. Briney's boat.
 - Uses the internal `src.core.game3.ow_sprites` module and requests
   `engine_internals`; internal APIs may change between engine revisions.
 
