@@ -3,66 +3,32 @@
 Experimental Gen 3 Recomp mod for changing the controlled player's overworld
 character sprite in Pokémon Ruby and Sapphire.
 
-## Version 0.3.0 — expanded in-game selection
+## Version 0.4.0 — category-based selection
 
 Open the in-game mod manager (F10), select this mod, then open **OPTIONS**.
-The **PLAYER SPRITE** choice now contains a broader set of characters.
 
-| Menu label | Graphics ID |
-| --- | ---: |
-| Brendan | 0 |
-| May | 89 |
-| Rival B | 100 |
-| Rival M | 105 |
-| Birch | 64 |
-| Boy 1 | 7 |
-| Girl 1 | 8 |
-| Boy 2 | 9 |
-| Girl 2 | 10 |
-| Camper | 31 |
-| Picnicker | 32 |
-| Youngster | 35 |
-| Bug Catcher | 36 |
-| Hex Maniac | 40 |
-| Swimmer M | 42 |
-| Swimmer F | 43 |
-| Beauty | 45 |
-| Lass | 47 |
-| Gentleman | 48 |
-| Sailor | 49 |
-| Fisherman | 50 |
-| Hiker | 55 |
-| Aqua M | 117 |
-| Aqua F | 118 |
-| Magma M | 119 |
-| Magma F | 120 |
-| Sidney | 121 |
-| Phoebe | 122 |
-| Glacia | 123 |
-| Drake | 124 |
-| Roxanne | 125 |
-| Brawly | 126 |
-| Wattson | 127 |
-| Flannery | 128 |
-| Norman | 129 |
-| Winona | 130 |
-| Liza | 131 |
-| Tate | 132 |
-| Wallace | 133 |
-| Steven | 134 |
-| Wally | 135 |
-| Archie | 195 |
-| Maxie | 196 |
+The first option selects a category. The second option then shows only the
+characters belonging to that category.
 
-The default selection is **Aqua F** (118).
+| Category | Characters |
+| --- | --- |
+| Players | Brendan, May |
+| Rivals and main characters | Rival B, Rival M, Birch, Wally, Steven |
+| Generic trainers | Boy 1, Girl 1, Boy 2, Girl 2, Camper, Picnicker, Youngster, Bug Catcher, Hex Maniac, Swimmer M, Swimmer F, Beauty, Lass, Gentleman, Sailor, Fisherman, Hiker |
+| Team Aqua | Aqua M, Aqua F, Archie |
+| Team Magma | Magma M, Magma F, Maxie |
+| Elite Four | Sidney, Phoebe, Glacia, Drake |
+| Gym Leaders | Roxanne, Brawly, Wattson, Flannery, Norman, Winona, Liza, Tate, Wallace |
+
+The default category is **Team Aqua**, with **Aqua F** selected.
 
 ## Validation and fallback
 
 Every selected ID is checked against the extracted overworld sprite manifest.
 The mod uses a sprite only when metadata exists, it has at least 9 frames, and
 it is not marked inanimate. If the check fails, the original player sprite
-is kept and a warning is logged. This is a defensive check, not a guarantee
-that every newly listed character has been tested in-game.
+is kept and a warning is logged. This defensive check is not a guarantee that
+every listed character has been tested in-game.
 
 The graphics IDs are based on the Ruby/Sapphire object-event graphics
 constants in pret/pokeruby. Some characters may have different animation
