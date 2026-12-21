@@ -18,7 +18,7 @@ return function(mod)
   -- to test a specific NPC. The sprite must have at least 9 frames for the
   -- standard four-direction walking animation.
   -- nil uses the opposite-gender NORMAL player avatar as a safe first test.
-  local REPLACEMENT_GRAPHICS_ID = 119 -- OBJ_EVENT_GFX_MAGMA_MEMBER_M
+  local REPLACEMENT_GRAPHICS_ID = 118 -- OBJ_EVENT_GFX_AQUA_MEMBER_F
 
   local originalPlayerGraphicsId = OwSprites.playerGraphicsId
   local warnedInvalidId = false
