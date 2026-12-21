@@ -1,11 +1,16 @@
 {
   "id": "gen3_player_sprite_changer",
   "name": "3G Player Sprite Changer",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "api": 3,
-  "games": ["ruby", "sapphire"],
+  "games": [
+    "ruby",
+    "sapphire"
+  ],
   "entry": "main.lua",
   "profile": "content",
-  "permissions": ["engine_internals"],
-  "description": "Choose an overworld character or Pokémon, with an optional independent Mr. Briney boat replacement while surfing."
+  "permissions": [
+    "engine_internals"
+  ],
+  "description": "Choose an overworld character or Pokémon, with an optional independent Mr. Briney boat Surf replacement."
 }
