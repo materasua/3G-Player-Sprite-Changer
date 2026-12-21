@@ -12,13 +12,13 @@ overworld character sprite.
 
 ## Current prototype
 
-**Team Magma male sprite: confirmed working in-game.**
+**Experimental Team Aqua female sprite test — awaiting in-game validation.**
 
 The mod wraps `OwSprites.playerGraphicsId` and returns a replacement graphics
 ID. The renderer continues to use its normal animation code.
 
-The current test uses graphics ID **119** (`OBJ_EVENT_GFX_MAGMA_MEMBER_M`), the
-male Team Magma member sprite in the Ruby object-event graphics table. Its
+The current test uses graphics ID **118** (`OBJ_EVENT_GFX_AQUA_MEMBER_F`), the
+female Team Aqua member sprite in the Ruby object-event graphics table. Its
 source definition uses the standard 16×32 walking animation and footstep
 tracking. The engine
 must find the extracted sprite and its standard walking frames (at least 9
