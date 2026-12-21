@@ -3,7 +3,7 @@
 Experimental Gen 3 Recomp mod for changing the controlled player's overworld
 sprite in Pokémon Ruby and Sapphire.
 
-## Version 0.8.0 — dynamic character selectors and optional Surf boat
+## Version 0.8.1 — Surf boat detection fix
 
 Open the in-game mod manager (F10), select this mod, then open **OPTIONS**.
 The menu contains three dynamic selector rows. The available choices in SEX and CHARACTER update when the preceding selection changes:
@@ -28,15 +28,17 @@ A fourth, independent option is available:
    while the player is actively surfing; it does not affect walking, bikes,
    fishing or other field states.
 
-The boat has its own nine extracted image frames. Its orientation and
-animation still need in-game verification; this option is experimental and
-may be disabled at any time from the same F10 options menu.
+The boat has its own nine extracted image frames. Version 0.8.1 separates its
+availability check from the human walking-sprite filter and checks the Game3
+player's actual surfing/surf-hopping state. Its orientation and animation still
+need in-game verification; this option is experimental and can be disabled
+from the same F10 options menu.
 
 ## Validation and fallback
 
-Every selected ID is checked against the extracted overworld sprite manifest.
-The mod uses a sprite only when metadata exists, it has at least 9 frames, and
-it is not marked inanimate. If the check fails, the original player sprite
+Human character selections are checked against the extracted overworld sprite
+manifest and must have at least 9 frames and not be marked inanimate. The boat
+uses a separate check because it is an object sprite, not a walking character. If the check fails, the original player sprite
 is kept and a warning is logged. The metadata check is only a preliminary
 filter; it does not prove that every character or Pokémon has been visually
 validated in-game. Some Pokémon may have unusual movement or animation frames
