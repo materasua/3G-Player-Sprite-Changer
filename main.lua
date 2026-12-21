@@ -27,7 +27,6 @@ return function(mod)
     graphicsId = tonumber(graphicsId)
     if not graphicsId then return false end
 
-    local avatars = OwSprites.avatars()
     local manifest = OwSprites._manifest
     local sprites = manifest and manifest.sprites
     local meta = sprites and (sprites[graphicsId] or sprites[tostring(graphicsId)])
