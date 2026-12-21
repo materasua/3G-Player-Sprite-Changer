@@ -12,7 +12,7 @@ overworld character sprite.
 
 ## Current prototype
 
-**Experimental Team Magma sprite test — awaiting in-game validation.**
+**Team Magma male sprite: confirmed working in-game.**
 
 The mod wraps `OwSprites.playerGraphicsId` and returns a replacement graphics
 ID. The renderer continues to use its normal animation code.
@@ -37,9 +37,9 @@ The replacement ID can be changed through `REPLACEMENT_GRAPHICS_ID` in
 
 ## Testing checklist
 
-- [ ] Mod loads without errors.
-- [ ] Team Aqua member replacement appears in the overworld.
-- [ ] Stand and walk animations work facing up, down, left and right.
+- [x] Mod loads without errors.
+- [x] Team Aqua member replacement appears in the overworld.
+- [x] Stand and walk animations work facing up, down, left and right.
 - [ ] No changes are made to NPC sprites.
 - [ ] Confirm behaviour when changing maps and loading a save.
 
@@ -47,6 +47,7 @@ The replacement ID can be changed through `REPLACEMENT_GRAPHICS_ID` in
 
 - Boy 1 (graphics ID 7): confirmed working, including walking in all four directions.
 - Team Aqua male (graphics ID 117): confirmed working, including walking in all four directions.
+- Team Magma male (graphics ID 119): confirmed working, including walking in all four directions.
 
 The `Experimental` branch is for implementation and testing. The `main`
 branch remains the project scaffold.
