@@ -3,10 +3,10 @@
 Experimental Gen 3 Recomp mod for changing the controlled player's overworld
 sprite in Pokémon Ruby and Sapphire.
 
-## Version 0.6.0 — category > sex > character
+## Version 0.7.0 — exactly three dynamic selectors
 
 Open the in-game mod manager (F10), select this mod, then open **OPTIONS**.
-The selection is organized into three steps:
+The menu contains exactly three rows. The available choices in SEX and CHARACTER update when the preceding selection changes:
 
 1. **Category** — Players, Rivals and main characters, Generic trainers,
    Other residents, Team Aqua, Team Magma, Elite Four, Gym Leaders or Pokémon.
