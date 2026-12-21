@@ -247,62 +247,84 @@ return function(mod)
   end
 
   local SURF_BOAT_GRAPHICS_ID = 88
-  local warnedMissingSurfBoat = false
-  local loggedSurfBoat = false
-  local loggedInactiveSurfState = false
-
-  local function hasSurfBoatSprite()
-    -- The boat is an object sprite, not a walking character. Do not apply
-    -- the human-sprite inanimate/frame-count filter to it.
-    local manifest = OwSprites._manifest
-    local sprites = manifest and manifest.sprites
-    local meta = sprites and (sprites[SURF_BOAT_GRAPHICS_ID]
-      or sprites[tostring(SURF_BOAT_GRAPHICS_ID)])
-    return meta ~= nil and (tonumber(meta.frameCount) or 0) >= 1
-  end
 
   local function optionEnabled(value)
     return value == true or value == 1 or value == "true"
   end
 
-  OwSprites.playerGraphicsId = function(game, player)
-    local P = player or package.loaded["src.core.game3.player"]
-    local save = game and game.save
-    local session = game and game.session
-    -- The live Player module is authoritative during movement; save/session
-    -- flags are fallbacks for builds where the avatar state is mirrored there.
-    local isSurfing = (P and (P.surfing == true or P.surfHopping == true
-      or P.dismounting == true))
-      or (save and save.surfing == true)
-      or (session and session.surfing == true)
+  local Player = package.loaded["src.core.game3.player"]
+  local FieldEffects = package.loaded["src.core.game3.field_effects"]
+  if not Player then
+    local okPlayer, loadedPlayer = pcall(require, "src.core.game3.player")
+    if okPlayer then Player = loadedPlayer end
+  end
+  if not FieldEffects then
+    local okEffects, loadedEffects = pcall(require, "src.core.game3.field_effects")
+    if okEffects then FieldEffects = loadedEffects end
+  end
 
-    -- Independent override: the selected walking character remains untouched.
-    if optionEnabled(mod.options:get("surf_boat")) then
-      if isSurfing then
-        if hasSurfBoatSprite() then
-          warnedMissingSurfBoat = false
-          loggedInactiveSurfState = false
-          if not loggedSurfBoat then
-            mod.log:info("Surf boat override active (graphics ID %d)", SURF_BOAT_GRAPHICS_ID)
-            loggedSurfBoat = true
-          end
-          return SURF_BOAT_GRAPHICS_ID
-        end
-        if not warnedMissingSurfBoat then
-          mod.log:warn("Surf boat enabled and Surf detected, but graphics ID %d is absent from the overworld manifest", SURF_BOAT_GRAPHICS_ID)
-          warnedMissingSurfBoat = true
-        end
-      elseif not loggedInactiveSurfState then
-        mod.log:warn("Surf boat option is ON, but no Surf state was detected (player=%s, save=%s, session=%s)",
-          tostring(P and (P.surfing or P.surfHopping or P.dismounting)),
-          tostring(save and save.surfing), tostring(session and session.surfing))
-        loggedInactiveSurfState = true
+  local function surfBoatActive()
+    local P = Player or package.loaded["src.core.game3.player"]
+    return optionEnabled(mod.options:get("surf_boat"))
+      and P ~= nil
+      and (P.surfing == true or P.surfHopping == true or P.dismounting == true)
+  end
+
+  -- Hide only the player actor while the boat is actually ready to draw.
+  -- Until its sheet is loaded, keep the normal player and Surf Blob visible.
+  if Player and type(Player.isVisible) == "function" then
+    local originalPlayerIsVisible = Player.isVisible
+    Player.isVisible = function(...)
+      if surfBoatActive() and OwSprites.peekDraw
+          and OwSprites.peekDraw(SURF_BOAT_GRAPHICS_ID) then
+        return false
       end
-    else
-      loggedSurfBoat = false
-      loggedInactiveSurfState = false
+      return originalPlayerIsVisible(...)
+    end
+  else
+    mod.log:warn("Could not hook player visibility; Surf boat will not hide the player")
+  end
+
+  -- The Surf support is drawn independently by FieldEffects.drawSurfBlob.
+  -- Replace that effect with the boat, using the same 32x32 screen position.
+  if FieldEffects and type(FieldEffects.drawSurfBlob) == "function"
+      and type(FieldEffects.drawBehind) == "function" then
+    local originalDrawSurfBlob = FieldEffects.drawSurfBlob
+    local originalDrawBehind = FieldEffects.drawBehind
+    local activeCameraX, activeCameraY = 0, 0
+
+    FieldEffects.drawSurfBlob = function(sx, sy, facing, step)
+      if surfBoatActive() and OwSprites.peekDraw
+          and OwSprites.peekDraw(SURF_BOAT_GRAPHICS_ID) then
+        -- OwSprites.draw anchors sprites by their feet. Offset the supplied
+        -- Surf Blob top-left by half a cell horizontally and one cell vertically
+        -- so the 32x32 boat occupies the exact same screen rectangle.
+        local drawn = OwSprites.draw(
+          SURF_BOAT_GRAPHICS_ID,
+          sx + activeCameraX + 8,
+          sy + activeCameraY + 16,
+          activeCameraX,
+          activeCameraY,
+          facing or "down",
+          0,
+          false)
+        if drawn then return true end
+      end
+      return originalDrawSurfBlob(sx, sy, facing, step)
     end
 
+    FieldEffects.drawBehind = function(camX, camY)
+      local previousX, previousY = activeCameraX, activeCameraY
+      activeCameraX, activeCameraY = camX or 0, camY or 0
+      local result = originalDrawBehind(camX, camY)
+      activeCameraX, activeCameraY = previousX, previousY
+      return result
+    end
+  else
+    mod.log:warn("Could not hook Surf Blob drawing; the normal Surf support will remain visible")
+  end
+
+  OwSprites.playerGraphicsId = function(game, player)
     local selectedCategory = findCategory(mod.options:get("category") or "aqua")
     local selectedSex = effectiveSexKey(selectedCategory, mod.options:get("sex") or "female")
     local sex = findSex(selectedCategory, selectedSex)
