@@ -173,6 +173,14 @@ return function(mod)
     end
   end
 
+  local function effectiveSexKey(category, requested)
+    if findSex(category, requested) then return requested end
+    local first = category and category.sexes[1]
+    if not first then return nil end
+    return first.label == "Male" and "male"
+      or first.label == "Female" and "female" or "none"
+  end
+
   local function refreshSexChoices(category)
     local choices = {}
     for _, sex in ipairs(category and category.sexes or {}) do
@@ -201,7 +209,8 @@ return function(mod)
   local function refreshDependentChoices()
     local category = findCategory(mod.options:get("category") or "aqua")
     refreshSexChoices(category)
-    refreshCharacterChoices(category, mod.options:get("sex") or "female")
+    local sexKey = effectiveSexKey(category, mod.options:get("sex") or "female")
+    refreshCharacterChoices(category, sexKey)
   end
 
   refreshDependentChoices()
@@ -210,7 +219,8 @@ return function(mod)
     if event.key == "category" then
       local category = findCategory(event.value)
       refreshSexChoices(category)
-      refreshCharacterChoices(category, mod.options:get("sex") or "female")
+      local sexKey = effectiveSexKey(category, mod.options:get("sex") or "female")
+      refreshCharacterChoices(category, sexKey)
     elseif event.key == "sex" then
       local category = findCategory(mod.options:get("category") or "aqua")
       refreshCharacterChoices(category, event.value)
@@ -233,7 +243,7 @@ return function(mod)
 
   OwSprites.playerGraphicsId = function(game, player)
     local selectedCategory = findCategory(mod.options:get("category") or "aqua")
-    local selectedSex = mod.options:get("sex") or "female"
+    local selectedSex = effectiveSexKey(selectedCategory, mod.options:get("sex") or "female")
     local sex = findSex(selectedCategory, selectedSex)
     local selectedId = tonumber(mod.options:get("character"))
     if sex then
