@@ -8,25 +8,23 @@ overworld character sprite.
 - Pokémon Ruby and Sapphire first.
 - Replace only the controlled player's overworld graphics ID.
 - Keep the engine's normal facing, movement, walk phase and frame selection.
-- Require at least 9 sprite frames for the standard four-direction walking
-  animation.
 - No character-selection menu or NPC modifications yet.
 
 ## Current prototype
 
-**Experimental proof of concept — not yet tested in-game.**
+**Experimental NPC sprite test — not yet tested in-game.**
 
 The mod wraps `OwSprites.playerGraphicsId` and returns a replacement graphics
 ID. The renderer continues to use its normal animation code.
 
-By default, the prototype uses the opposite-gender NORMAL player avatar as a
-safe test asset. This verifies the replacement path without guessing an NPC
-graphics ID.
+The current test uses graphics ID **7** (`OBJ_EVENT_GFX_BOY_1`), a standard
+16×32 character sprite in the Ruby object-event graphics table. The engine
+must find the extracted sprite and its standard walking frames (at least 9
+frames) before the replacement is used. If validation fails, the original
+player sprite is kept.
 
-To test a specific NPC later, set `REPLACEMENT_GRAPHICS_ID` in `main.lua` to
-a graphics ID present in the extracted `ow/manifest.lua`. The sprite must
-have at least 9 frames and must not be marked inanimate. Invalid IDs fall
-back to the original player sprite.
+The replacement ID can be changed through `REPLACEMENT_GRAPHICS_ID` in
+`main.lua` for later tests.
 
 ## Compatibility
 
@@ -38,7 +36,7 @@ back to the original player sprite.
 ## Testing checklist
 
 - [ ] Mod loads without errors.
-- [ ] Replacement sprite appears in the overworld.
+- [ ] Boy 1 replacement appears in the overworld.
 - [ ] Stand and walk animations work facing up, down, left and right.
 - [ ] No changes are made to NPC sprites.
 - [ ] Confirm behaviour when changing maps and loading a save.
