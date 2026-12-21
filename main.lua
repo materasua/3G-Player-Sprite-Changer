@@ -248,21 +248,38 @@ return function(mod)
 
   local SURF_BOAT_GRAPHICS_ID = 88
   local warnedMissingSurfBoat = false
+  local loggedSurfBoat = false
+
+  local function hasSurfBoatSprite()
+    -- The boat is an object sprite, not a walking character. Do not apply
+    -- the human-sprite inanimate/frame-count filter to it.
+    local manifest = OwSprites._manifest
+    local sprites = manifest and manifest.sprites
+    local meta = sprites and (sprites[SURF_BOAT_GRAPHICS_ID]
+      or sprites[tostring(SURF_BOAT_GRAPHICS_ID)])
+    return meta ~= nil and (tonumber(meta.frameCount) or 0) >= 1
+  end
 
   OwSprites.playerGraphicsId = function(game, player)
     local P = player or package.loaded["src.core.game3.player"]
-    local isSurfing = P and ((P.surfing and not P.dismounting)
-      or (P.surfJumpFrame and P.surfJumpFrame()))
+    -- Game3's Player module exposes surfing/surfHopping flags. The old
+    -- surfJumpFrame probe is not part of this module's public state.
+    local isSurfing = P and ((P.surfing == true and P.dismounting ~= true)
+      or P.surfHopping == true
+      or (type(P.surfJumpFrame) == "function" and P.surfJumpFrame() ~= nil))
 
-    -- This setting is independent from the selected walking character.
-    -- Only replace the mount while the player is actively surfing.
+    -- Independent override: the selected walking character remains untouched.
     if mod.options:get("surf_boat") == true and isSurfing then
-      if hasWalkingFrames(SURF_BOAT_GRAPHICS_ID) then
+      if hasSurfBoatSprite() then
         warnedMissingSurfBoat = false
+        if not loggedSurfBoat then
+          mod.log:info("Surf boat override active (graphics ID %d)", SURF_BOAT_GRAPHICS_ID)
+          loggedSurfBoat = true
+        end
         return SURF_BOAT_GRAPHICS_ID
       end
       if not warnedMissingSurfBoat then
-        mod.log:warn("Mr. Briney's boat sprite is unavailable; keeping the original surfing sprite")
+        mod.log:warn("Mr. Briney's boat sprite (graphics ID %d) is missing from the overworld manifest", SURF_BOAT_GRAPHICS_ID)
         warnedMissingSurfBoat = true
       end
     end
