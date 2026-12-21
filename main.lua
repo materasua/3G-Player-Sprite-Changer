@@ -13,14 +13,52 @@ return function(mod)
     return
   end
 
-  -- These are known Ruby/Sapphire overworld graphics IDs. The option value
-  -- is read at runtime, so changing it in the in-game mod manager takes
-  -- effect without editing this file.
+  -- Graphics IDs follow the Ruby/Sapphire object-event graphics constants.
+  -- Each entry is checked against the extracted sprite metadata at runtime.
   local SPRITES = {
+    { "Brendan", 0 },
+    { "May", 89 },
+    { "Rival B", 100 },
+    { "Rival M", 105 },
+    { "Birch", 64 },
     { "Boy 1", 7 },
+    { "Girl 1", 8 },
+    { "Boy 2", 9 },
+    { "Girl 2", 10 },
+    { "Camper", 31 },
+    { "Picnicker", 32 },
+    { "Youngster", 35 },
+    { "Bug Catcher", 36 },
+    { "Hex Maniac", 40 },
+    { "Swimmer M", 42 },
+    { "Swimmer F", 43 },
+    { "Beauty", 45 },
+    { "Lass", 47 },
+    { "Gentleman", 48 },
+    { "Sailor", 49 },
+    { "Fisherman", 50 },
+    { "Hiker", 55 },
     { "Aqua M", 117 },
     { "Aqua F", 118 },
     { "Magma M", 119 },
+    { "Magma F", 120 },
+    { "Sidney", 121 },
+    { "Phoebe", 122 },
+    { "Glacia", 123 },
+    { "Drake", 124 },
+    { "Roxanne", 125 },
+    { "Brawly", 126 },
+    { "Wattson", 127 },
+    { "Flannery", 128 },
+    { "Norman", 129 },
+    { "Winona", 130 },
+    { "Liza", 131 },
+    { "Tate", 132 },
+    { "Wallace", 133 },
+    { "Steven", 134 },
+    { "Wally", 135 },
+    { "Archie", 195 },
+    { "Maxie", 196 },
   }
 
   local choices = {}
@@ -67,5 +105,5 @@ return function(mod)
     return originalPlayerGraphicsId(game, player)
   end
 
-  mod.log:info("3G Player Sprite Changer loaded (sprite selector enabled)")
+  mod.log:info("3G Player Sprite Changer loaded (expanded sprite selector)")
 end
