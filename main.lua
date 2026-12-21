@@ -249,6 +249,7 @@ return function(mod)
   local SURF_BOAT_GRAPHICS_ID = 88
   local warnedMissingSurfBoat = false
   local loggedSurfBoat = false
+  local loggedInactiveSurfState = false
 
   local function hasSurfBoatSprite()
     -- The boat is an object sprite, not a walking character. Do not apply
@@ -260,28 +261,46 @@ return function(mod)
     return meta ~= nil and (tonumber(meta.frameCount) or 0) >= 1
   end
 
+  local function optionEnabled(value)
+    return value == true or value == 1 or value == "true"
+  end
+
   OwSprites.playerGraphicsId = function(game, player)
     local P = player or package.loaded["src.core.game3.player"]
-    -- Game3's Player module exposes surfing/surfHopping flags. The old
-    -- surfJumpFrame probe is not part of this module's public state.
-    local isSurfing = P and ((P.surfing == true and P.dismounting ~= true)
-      or P.surfHopping == true
-      or (type(P.surfJumpFrame) == "function" and P.surfJumpFrame() ~= nil))
+    local save = game and game.save
+    local session = game and game.session
+    -- The live Player module is authoritative during movement; save/session
+    -- flags are fallbacks for builds where the avatar state is mirrored there.
+    local isSurfing = (P and (P.surfing == true or P.surfHopping == true
+      or P.dismounting == true))
+      or (save and save.surfing == true)
+      or (session and session.surfing == true)
 
     -- Independent override: the selected walking character remains untouched.
-    if mod.options:get("surf_boat") == true and isSurfing then
-      if hasSurfBoatSprite() then
-        warnedMissingSurfBoat = false
-        if not loggedSurfBoat then
-          mod.log:info("Surf boat override active (graphics ID %d)", SURF_BOAT_GRAPHICS_ID)
-          loggedSurfBoat = true
+    if optionEnabled(mod.options:get("surf_boat")) then
+      if isSurfing then
+        if hasSurfBoatSprite() then
+          warnedMissingSurfBoat = false
+          loggedInactiveSurfState = false
+          if not loggedSurfBoat then
+            mod.log:info("Surf boat override active (graphics ID %d)", SURF_BOAT_GRAPHICS_ID)
+            loggedSurfBoat = true
+          end
+          return SURF_BOAT_GRAPHICS_ID
         end
-        return SURF_BOAT_GRAPHICS_ID
+        if not warnedMissingSurfBoat then
+          mod.log:warn("Surf boat enabled and Surf detected, but graphics ID %d is absent from the overworld manifest", SURF_BOAT_GRAPHICS_ID)
+          warnedMissingSurfBoat = true
+        end
+      elseif not loggedInactiveSurfState then
+        mod.log:warn("Surf boat option is ON, but no Surf state was detected (player=%s, save=%s, session=%s)",
+          tostring(P and (P.surfing or P.surfHopping or P.dismounting)),
+          tostring(save and save.surfing), tostring(session and session.surfing))
+        loggedInactiveSurfState = true
       end
-      if not warnedMissingSurfBoat then
-        mod.log:warn("Mr. Briney's boat sprite (graphics ID %d) is missing from the overworld manifest", SURF_BOAT_GRAPHICS_ID)
-        warnedMissingSurfBoat = true
-      end
+    else
+      loggedSurfBoat = false
+      loggedInactiveSurfState = false
     end
 
     local selectedCategory = findCategory(mod.options:get("category") or "aqua")
