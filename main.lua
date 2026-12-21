@@ -2,7 +2,8 @@
 -- Experimental Ruby/Sapphire sprite selector: category > sex > character.
 --
 -- The engine keeps control of movement, facing, walk phase and frame
--- selection. This mod only changes the graphics ID used for the player.
+-- selection. This mod changes the walking character and can replace the Surf
+-- Blob support with Mr. Briney's boat while hiding the player actor.
 
 return function(mod)
   local ok, OwSprites = pcall(require, "src.core.game3.ow_sprites")
