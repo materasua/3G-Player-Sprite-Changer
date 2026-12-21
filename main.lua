@@ -133,50 +133,89 @@ return function(mod)
     },
   }
 
-  local categoryChoices = {}
+  -- Exactly three option rows. Their choices tables are updated in place
+  -- when CATEGORY or SEX changes; the manager reads these tables live.
+  local categoryChoices, sexChoices, characterChoices = {}, {}, {}
   local schema = {
     {
-      key = "category",
-      type = "choice",
-      label = "CATEGORY",
-      default = "aqua",
-      choices = categoryChoices,
+      key = "category", type = "choice", label = "CATEGORY",
+      default = "aqua", choices = categoryChoices,
+    },
+    {
+      key = "sex", type = "choice", label = "SEX",
+      default = "female", choices = sexChoices,
+      visible_if = { key = "category", not_equals = "__never__" },
+    },
+    {
+      key = "character", type = "choice", label = "CHARACTER",
+      default = 118, choices = characterChoices,
+      visible_if = { key = "sex", not_equals = "__never__" },
     },
   }
 
-  for _, category in ipairs(CATEGORIES) do
-    categoryChoices[#categoryChoices + 1] = { category.label, category.key }
+  local function replaceChoices(target, source)
+    for i = #target, 1, -1 do target[i] = nil end
+    for i, choice in ipairs(source) do target[i] = choice end
+  end
 
-    local sexChoices = {}
-    for _, sex in ipairs(category.sexes) do
-      sexChoices[#sexChoices + 1] = { sex.label, sex.value }
-    end
-    schema[#schema + 1] = {
-      key = category.sexes[1].option,
-      type = "choice",
-      label = "SEX",
-      default = category.defaultSex or category.sexes[1].value,
-      choices = sexChoices,
-      visible_if = { key = "category", equals = category.key },
-    }
-
-    for _, sex in ipairs(category.sexes) do
-      local characterChoices = {}
-      for _, sprite in ipairs(sex.sprites) do
-        characterChoices[#characterChoices + 1] = { sprite[1], sprite[2] }
-      end
-      schema[#schema + 1] = {
-        key = "sprite_" .. category.key .. "_" .. sex.value,
-        type = "choice",
-        label = "CHARACTER",
-        default = sex.default,
-        choices = characterChoices,
-        visible_if = { key = category.sexes[1].option, equals = sex.value },
-      }
+  local function findCategory(key)
+    for _, category in ipairs(CATEGORIES) do
+      if category.key == key then return category end
     end
   end
 
+  local function findSex(category, sexKey)
+    if not category then return nil end
+    for _, sex in ipairs(category.sexes) do
+      local normalized = sex.label == "Male" and "male"
+        or sex.label == "Female" and "female" or "none"
+      if normalized == sexKey then return sex end
+    end
+  end
+
+  local function refreshSexChoices(category)
+    local choices = {}
+    for _, sex in ipairs(category and category.sexes or {}) do
+      local value = sex.label == "Male" and "male"
+        or sex.label == "Female" and "female" or "none"
+      choices[#choices + 1] = { sex.label, value }
+    end
+    replaceChoices(sexChoices, choices)
+  end
+
+  local function refreshCharacterChoices(category, sexKey)
+    local sex = findSex(category, sexKey)
+    local choices = {}
+    for _, sprite in ipairs(sex and sex.sprites or {}) do
+      choices[#choices + 1] = { sprite[1], sprite[2] }
+    end
+    replaceChoices(characterChoices, choices)
+  end
+
+  for _, category in ipairs(CATEGORIES) do
+    categoryChoices[#categoryChoices + 1] = { category.label, category.key }
+  end
+
   mod.options:define(schema)
+
+  local function refreshDependentChoices()
+    local category = findCategory(mod.options:get("category") or "aqua")
+    refreshSexChoices(category)
+    refreshCharacterChoices(category, mod.options:get("sex") or "female")
+  end
+
+  refreshDependentChoices()
+  mod.events:on("mod.options_changed", function(event)
+    if type(event) ~= "table" or event.mod ~= mod.id then return end
+    if event.key == "category" then
+      local category = findCategory(event.value)
+      refreshSexChoices(category)
+      refreshCharacterChoices(category, mod.options:get("sex") or "female")
+    elseif event.key == "sex" then
+      local category = findCategory(mod.options:get("category") or "aqua")
+      refreshCharacterChoices(category, event.value)
+    end
+  end)
 
   local originalPlayerGraphicsId = OwSprites.playerGraphicsId
   local warnedInvalidId
@@ -193,24 +232,16 @@ return function(mod)
   end
 
   OwSprites.playerGraphicsId = function(game, player)
-    local selectedCategory = mod.options:get("category") or "aqua"
-    local selectedId
-
-    for _, category in ipairs(CATEGORIES) do
-      if category.key == selectedCategory then
-        local selectedSex
-        for _, sex in ipairs(category.sexes) do
-          if mod.options:get(sex.option) == sex.value then
-            selectedSex = sex
-            break
-          end
-        end
-        if selectedSex then
-          selectedId = tonumber(mod.options:get(
-            "sprite_" .. category.key .. "_" .. selectedSex.value))
-        end
-        break
+    local selectedCategory = findCategory(mod.options:get("category") or "aqua")
+    local selectedSex = mod.options:get("sex") or "female"
+    local sex = findSex(selectedCategory, selectedSex)
+    local selectedId = tonumber(mod.options:get("character"))
+    if sex then
+      local found = false
+      for _, sprite in ipairs(sex.sprites) do
+        if sprite[2] == selectedId then found = true break end
       end
+      if not found and sex.sprites[1] then selectedId = sex.sprites[1][2] end
     end
 
     if selectedId and hasWalkingFrames(selectedId) then
@@ -226,5 +257,5 @@ return function(mod)
     return originalPlayerGraphicsId(game, player)
   end
 
-  mod.log:info("3G Player Sprite Changer loaded (category > sex > character selector)")
+  mod.log:info("3G Player Sprite Changer loaded (three-row category > sex > character selector)")
 end
