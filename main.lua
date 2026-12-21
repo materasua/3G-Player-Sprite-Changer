@@ -151,6 +151,11 @@ return function(mod)
       default = 118, choices = characterChoices,
       visible_if = { key = "sex", not_equals = "__never__" },
     },
+    {
+      key = "surf_boat", type = "toggle",
+      label = "USE MR. BRINEY'S BOAT WHILE SURFING",
+      default = false,
+    },
   }
 
   local function replaceChoices(target, source)
@@ -241,7 +246,27 @@ return function(mod)
       and meta.inanimate ~= true
   end
 
+  local SURF_BOAT_GRAPHICS_ID = 88
+  local warnedMissingSurfBoat = false
+
   OwSprites.playerGraphicsId = function(game, player)
+    local P = player or package.loaded["src.core.game3.player"]
+    local isSurfing = P and ((P.surfing and not P.dismounting)
+      or (P.surfJumpFrame and P.surfJumpFrame()))
+
+    -- This setting is independent from the selected walking character.
+    -- Only replace the mount while the player is actively surfing.
+    if mod.options:get("surf_boat") == true and isSurfing then
+      if hasWalkingFrames(SURF_BOAT_GRAPHICS_ID) then
+        warnedMissingSurfBoat = false
+        return SURF_BOAT_GRAPHICS_ID
+      end
+      if not warnedMissingSurfBoat then
+        mod.log:warn("Mr. Briney's boat sprite is unavailable; keeping the original surfing sprite")
+        warnedMissingSurfBoat = true
+      end
+    end
+
     local selectedCategory = findCategory(mod.options:get("category") or "aqua")
     local selectedSex = effectiveSexKey(selectedCategory, mod.options:get("sex") or "female")
     local sex = findSex(selectedCategory, selectedSex)
@@ -267,5 +292,5 @@ return function(mod)
     return originalPlayerGraphicsId(game, player)
   end
 
-  mod.log:info("3G Player Sprite Changer loaded (three-row category > sex > character selector)")
+  mod.log:info("3G Player Sprite Changer loaded (category > sex > character, with optional Surf boat)")
 end
