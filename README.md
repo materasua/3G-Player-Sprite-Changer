@@ -6,7 +6,7 @@ sprite in Pokémon Ruby and Sapphire.
 ## Version 0.8.0 — dynamic character selectors and optional Surf boat
 
 Open the in-game mod manager (F10), select this mod, then open **OPTIONS**.
-The menu contains exactly three rows. The available choices in SEX and CHARACTER update when the preceding selection changes:
+The menu contains three dynamic selector rows. The available choices in SEX and CHARACTER update when the preceding selection changes:
 
 1. **Category** — Players, Rivals and main characters, Generic trainers,
    Other residents, Team Aqua, Team Magma, Elite Four, Gym Leaders or Pokémon.
