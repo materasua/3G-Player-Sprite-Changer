@@ -3,24 +3,21 @@
 Experimental Gen 3 Recomp mod for changing the controlled player's overworld
 sprite in Pokémon Ruby and Sapphire.
 
-## Version 0.5.0 — expanded character and Pokémon selection
+## Version 0.6.0 — category > sex > character
 
 Open the in-game mod manager (F10), select this mod, then open **OPTIONS**.
-Choose a category, then select a character from the second option.
+The selection is organized into three steps:
 
-| Category | Contents |
-| --- | --- |
-| Players | Brendan, May |
-| Rivals and main characters | Rival Brendan, Rival May, Birch, Wally, Steven |
-| Generic trainers | Boy 1/2, Girl 1/2, Camper, Picnicker, Youngster, Bug Catcher, Hex Maniac, Swimmers, Beauty, Lass, Gentleman, Sailor, Fisherman, Hiker |
-| Other residents | Children, men, women, older residents, specialists, service staff and other named overworld human characters |
-| Team Aqua | Aqua M, Aqua F, Archie |
-| Team Magma | Magma M, Magma F, Maxie |
-| Elite Four | Sidney, Phoebe, Glacia, Drake |
-| Gym Leaders | Roxanne, Brawly, Wattson, Flannery, Norman, Winona, Liza, Tate, Wallace |
-| Pokémon | Poochyena, Latias, Latios, Kyogre, Groudon, Regirock, Regice, Registeel, Skitty, Kecleon, Rayquaza, Zigzagoon, Pikachu, Azumarill, Wingull, Azurill |
+1. **Category** — Players, Rivals and main characters, Generic trainers,
+   Other residents, Team Aqua, Team Magma, Elite Four, Gym Leaders or Pokémon.
+2. **Sex** — Male, Female, or No distinction when applicable to that category.
+3. **Character** — Only the entries matching the selected category and sex.
 
-The default category remains **Team Aqua**, with **Aqua F** selected.
+The Pokémon category uses **No distinction**. Human characters are grouped
+according to the male/female presentation of their overworld sprite. Some
+named characters exist only in one group.
+
+The default selection remains **Team Aqua > Female > Aqua F**.
 
 ## Validation and fallback
 
@@ -28,9 +25,9 @@ Every selected ID is checked against the extracted overworld sprite manifest.
 The mod uses a sprite only when metadata exists, it has at least 9 frames, and
 it is not marked inanimate. If the check fails, the original player sprite
 is kept and a warning is logged. The metadata check is only a preliminary
-filter; it does not prove that every new character or Pokémon has been
-visually validated in-game. Some Pokémon may have unusual movement or
-animation frames and need individual testing.
+filter; it does not prove that every character or Pokémon has been visually
+validated in-game. Some Pokémon may have unusual movement or animation frames
+and need individual testing.
 
 Graphics IDs are based on the Ruby/Sapphire object-event graphics constants
 in pret/pokeruby. Only human characters and Pokémon are included; objects,
