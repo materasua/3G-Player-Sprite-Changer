@@ -3,7 +3,7 @@
 Experimental Gen 3 Recomp mod for changing the controlled player's overworld
 sprite in Pokémon Ruby and Sapphire.
 
-## Version 0.8.2 — expanded Surf state detection
+## Version 0.9.0 — expanded Surf state detection
 
 Open the in-game mod manager (F10), select this mod, then open **OPTIONS**.
 The menu contains three dynamic selector rows. The available choices in SEX and CHARACTER update when the preceding selection changes:
