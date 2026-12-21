@@ -1,0 +1,11 @@
+{
+  "id": "gen3_player_sprite_changer",
+  "name": "3G Player Sprite Changer",
+  "version": "0.1.0",
+  "api": 3,
+  "games": ["ruby", "sapphire"],
+  "entry": "main.lua",
+  "profile": "content",
+  "permissions": ["engine_internals"],
+  "description": "Experimental mod prototype to replace the overworld player character sprite in Pokémon Ruby and Sapphire."
+}
