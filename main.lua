@@ -1,9 +1,8 @@
 -- 3G Player Sprite Changer
--- Experimental Ruby/Sapphire prototype.
+-- Experimental Ruby/Sapphire sprite selector.
 --
--- The engine still owns movement, facing, walk phase and frame selection.
--- This mod changes only the graphics ID returned for the player, allowing
--- OwSprites.pose() and OwSprites.draw() to keep handling the animation.
+-- The engine keeps control of movement, facing, walk phase and frame
+-- selection. This mod only changes the graphics ID used for the player.
 
 return function(mod)
   local ok, OwSprites = pcall(require, "src.core.game3.ow_sprites")
@@ -14,14 +13,33 @@ return function(mod)
     return
   end
 
-  -- Set this to a graphicsId from the extracted overworld sprite manifest
-  -- to test a specific NPC. The sprite must have at least 9 frames for the
-  -- standard four-direction walking animation.
-  -- nil uses the opposite-gender NORMAL player avatar as a safe first test.
-  local REPLACEMENT_GRAPHICS_ID = 118 -- OBJ_EVENT_GFX_AQUA_MEMBER_F
+  -- These are known Ruby/Sapphire overworld graphics IDs. The option value
+  -- is read at runtime, so changing it in the in-game mod manager takes
+  -- effect without editing this file.
+  local SPRITES = {
+    { "Boy 1", 7 },
+    { "Aqua M", 117 },
+    { "Aqua F", 118 },
+    { "Magma M", 119 },
+  }
+
+  local choices = {}
+  for _, sprite in ipairs(SPRITES) do
+    choices[#choices + 1] = { sprite[1], sprite[2] }
+  end
+
+  mod.options:define({
+    {
+      key = "player_sprite",
+      type = "choice",
+      label = "PLAYER SPRITE",
+      default = 118,
+      choices = choices,
+    },
+  })
 
   local originalPlayerGraphicsId = OwSprites.playerGraphicsId
-  local warnedInvalidId = false
+  local warnedInvalidId
 
   local function hasWalkingFrames(graphicsId)
     graphicsId = tonumber(graphicsId)
@@ -35,39 +53,19 @@ return function(mod)
   end
 
   OwSprites.playerGraphicsId = function(game, player)
-    if REPLACEMENT_GRAPHICS_ID ~= nil then
-      if hasWalkingFrames(REPLACEMENT_GRAPHICS_ID) then
-        return tonumber(REPLACEMENT_GRAPHICS_ID)
-      end
-      if not warnedInvalidId then
-        mod.log:warn("Replacement graphics ID %s is missing or has no walking frames",
-          tostring(REPLACEMENT_GRAPHICS_ID))
-        warnedInvalidId = true
-      end
-      return originalPlayerGraphicsId(game, player)
+    local replacement = tonumber(mod.options:get("player_sprite"))
+    if replacement and hasWalkingFrames(replacement) then
+      warnedInvalidId = nil
+      return replacement
     end
 
-    -- First proof of concept: use the other gender's normal player avatar.
-    -- This confirms the hook and walking-frame pipeline before selecting an
-    -- NPC graphicsId from the extracted Ruby/Sapphire manifest.
-    local P = player or package.loaded["src.core.game3.player"]
-    local save = game and game.save
-    local session = game and game.session
-    local gender = (session and session.gender)
-      or (save and (save.gender or (save.player and save.player.gender)))
-    local isFemale = gender == "female" or gender == "F" or gender == 1
-
-    if gender ~= nil then
-      local avatars = OwSprites.avatars()
-      if avatars then
-        local state = OwSprites.avatarState(P)
-        local alternate = OwSprites.avatarGraphicsId(state, not isFemale, avatars)
-        if hasWalkingFrames(alternate) then return alternate end
-      end
+    if not warnedInvalidId then
+      mod.log:warn("Selected player sprite %s is unavailable or has no walking frames; keeping the original sprite",
+        tostring(replacement))
+      warnedInvalidId = true
     end
-
     return originalPlayerGraphicsId(game, player)
   end
 
-  mod.log:info("3G Player Sprite Changer loaded (experimental sprite hook)")
+  mod.log:info("3G Player Sprite Changer loaded (sprite selector enabled)")
 end
