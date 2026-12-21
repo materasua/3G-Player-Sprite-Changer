@@ -1,11 +1,11 @@
 {
   "id": "gen3_player_sprite_changer",
   "name": "3G Player Sprite Changer",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "api": 3,
   "games": ["ruby", "sapphire"],
   "entry": "main.lua",
   "profile": "content",
   "permissions": ["engine_internals"],
-  "description": "Choose an overworld character or Pokémon by category in the in-game mod options."
+  "description": "Choose an overworld character or Pokémon through category, sex and character selectors in the in-game mod options."
 }
