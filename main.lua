@@ -81,7 +81,7 @@ return function(mod)
       },
     },
     {
-      label = "Team Aqua", key = "aqua",
+      label = "Team Aqua", key = "aqua", defaultSex = "aqua_female",
       sexes = {
         { label = "Male", value = "aqua_male", option = "sex_aqua", default = 117,
           sprites = { { "Aqua M", 117 }, { "Archie", 195 } } },
@@ -155,7 +155,7 @@ return function(mod)
       key = category.sexes[1].option,
       type = "choice",
       label = "SEX",
-      default = category.sexes[1].value,
+      default = category.defaultSex or category.sexes[1].value,
       choices = sexChoices,
       visible_if = { key = "category", equals = category.key },
     }
