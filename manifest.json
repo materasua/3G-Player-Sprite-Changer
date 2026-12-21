@@ -1,11 +1,11 @@
 {
   "id": "gen3_player_sprite_changer",
   "name": "3G Player Sprite Changer",
-  "version": "0.1.5",
+  "version": "0.2.0",
   "api": 3,
   "games": ["ruby", "sapphire"],
   "entry": "main.lua",
   "profile": "content",
   "permissions": ["engine_internals"],
-  "description": "Experimental Ruby and Sapphire mod prototype for replacing the overworld player sprite."
+  "description": "Choose an alternate overworld player sprite in the in-game mod options."
 }
